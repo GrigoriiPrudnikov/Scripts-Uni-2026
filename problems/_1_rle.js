@@ -49,7 +49,7 @@ function escapeDecode(s, esc) {
 
   return res;
 }
-s = "abcc###dddddeefffffffffffffffffffff";
+s = "abcc#################dddddeefffffffffffffffffffff";
 for (i = 0; i < 300; i++) {
   s += "g";
 }
