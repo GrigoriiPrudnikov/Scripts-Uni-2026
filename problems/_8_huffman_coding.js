@@ -1,6 +1,6 @@
 require("../jscript-runtime");
 
-var s = "abracadabra";
+var s = "aaaaaaaaaaaaaaaaaaaaaaaaasdefx";
 
 function alphabet(s) {
   var res = new Array();

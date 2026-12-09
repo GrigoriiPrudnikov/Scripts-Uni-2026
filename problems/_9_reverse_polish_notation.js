@@ -1,3 +1,4 @@
+// починил: незакрытая скобка, деление на ноль, стэк теперь массив, а не строка
 require("../jscript-runtime");
 
 var vars = new Array();
@@ -41,7 +42,7 @@ for (var v in vars) {
   WSH.Echo(v, "=", vars[v]);
 }
 
-var stack = "";
+var stack = new Array();
 var result = "";
 
 WScript.Echo("Enter equation");
@@ -51,33 +52,31 @@ for (var i = 0; i < s.length; i++) {
   var ch = s[i];
 
   if (opertaion(ch)) {
-    if (stack == "") stack += ch;
+    if (stack.length == 0) stack.push(ch);
     else if (ch == ")") {
-      while (stack != "" && stack[stack.length - 1] != "(") {
-        result += stack[stack.length - 1];
-        stack = stack.substring(0, stack.length - 1);
+      while (stack.length > 0 && stack[stack.length - 1] != "(") {
+        result += stack.pop();
       }
-      if (stack == "") {
+      if (stack.length == 0) {
         WSH.Echo("Error: invalid equation");
         WScript.Quit();
         break;
       } else {
-        stack = stack.substring(0, stack.length - 1);
+        stack.pop();
       }
     } else if (
       priorities[ch] > priorities[stack[stack.length - 1]] ||
       ch == "("
     ) {
-      stack += ch;
+      stack.push(ch);
     } else {
       while (
-        stack != "" &&
+        stack.length > 0 &&
         priorities[ch] <= priorities[stack[stack.length - 1]]
       ) {
-        result += stack[stack.length - 1];
-        stack = stack.substring(0, stack.length - 1);
+        result += stack.pop();
       }
-      stack += ch;
+      stack.push(ch);
     }
 
     continue;
@@ -86,9 +85,13 @@ for (var i = 0; i < s.length; i++) {
   result += ch;
 }
 
-while (stack != "") {
-  result += stack[stack.length - 1];
-  stack = stack.substring(0, stack.length - 1);
+while (stack.length > 0) {
+  r = stack.pop();
+  if (r == "(") {
+    WSH.Echo("Error: invalid equation");
+    WSH.Quit();
+  }
+  result += r;
 }
 
 WSH.Echo(result);
@@ -112,6 +115,10 @@ for (var i = 0; i < result.length; i++) {
         res = a * b;
         break;
       case "/":
+        if (b == 0) {
+          WSH.Echo("Error: invalid equation");
+          WSH.Quit();
+        }
         res = a / b;
         break;
       case "^":
